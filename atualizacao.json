@@ -1,7 +1,7 @@
 {
-  "versaoCodigo": 3,
-  "versaoNome": "1.0.2",
-  "urlApk": "https://github.com/Delciowonder/delcio-wonder-vpn/releases/download/v1.0.2/app.apk",
-  "notas": "Icone do WhatsApp, partilha organizada e aviso de atualizacao",
+  "versaoCodigo": 4,
+  "versaoNome": "1.0.3",
+  "urlApk": "https://github.com/Delciowonder/delcio-wonder-vpn/releases/download/v1.0.3/app.apk",
+  "notas": "Instalacao da atualizacao mais simples",
   "obrigatoria": false
 }
