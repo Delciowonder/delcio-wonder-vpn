@@ -1,0 +1,60 @@
+name: Atualizar atualizacao.json
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar manifesto compatível
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          VERSAO_NOME="${TAG#v}"
+          IFS='.' read -r MAJ MIN PAT <<< "$VERSAO_NOME"
+          MAJ="${MAJ:-1}"; MIN="${MIN:-0}"; PAT="${PAT:-0}"
+          VERSAO_CODIGO=$((MAJ * 10000 + MIN * 100 + PAT))
+
+          APK_NAME=$(gh release view "$TAG" --repo "$REPO" --json assets \
+            --jq '[.assets[] | select(.name | endswith(".apk"))][0].name')
+
+          if [ -z "$APK_NAME" ] || [ "$APK_NAME" = "null" ]; then
+            echo "Nenhum APK encontrado na release $TAG"
+            exit 1
+          fi
+
+          gh release download "$TAG" --repo "$REPO" --pattern "$APK_NAME" --dir /tmp/apk
+          SHA256=$(sha256sum "/tmp/apk/$APK_NAME" | awk '{print $1}')
+          URL_APK="https://github.com/${REPO}/releases/download/${TAG}/${APK_NAME}"
+
+          jq -n \
+            --argjson versaoCodigo "$VERSAO_CODIGO" \
+            --arg versaoNome "$VERSAO_NOME" \
+            --arg urlApk "$URL_APK" \
+            --arg sha256Apk "$SHA256" \
+            --arg notas "${{ github.event.release.body }}" \
+            '{
+              versaoCodigo: $versaoCodigo,
+              versaoNome: $versaoNome,
+              urlApk: $urlApk,
+              sha256Apk: $sha256Apk,
+              notas: ($notas | if length > 0 then . else "Correcoes de seguranca, tunel SSH e estado da VPN." end),
+              obrigatoria: false
+            }' > atualizacao.json
+
+      - name: Commit automático
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add atualizacao.json
+          git diff --staged --quiet || git commit -m "chore: atualizar atualizacao.json para ${TAG}"
+          git push
