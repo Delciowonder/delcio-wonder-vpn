@@ -2,6 +2,7 @@
   "versaoCodigo": 4,
   "versaoNome": "1.0.3",
   "urlApk": "https://github.com/Delciowonder/delcio-wonder-vpn/releases/download/v1.0.3/app.apk",
-  "notas": "Instalacao da atualizacao mais simples",
+  "sha256Apk": "0000000000000000000000000000000000000000000000000000000000000000",
+  "notas": "Correcoes de seguranca, tunel SSH e estado da VPN.",
   "obrigatoria": false
 }
